@@ -1,0 +1,41 @@
+<!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Timer</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #eef2ff; color: #172554; }
+main { max-width: 28rem; margin: 10vh auto; padding: 2rem; text-align: center; background: white; border-radius: 1rem; box-shadow: 0 1rem 3rem #1e3a8a22; }
+#display { font-size: 4rem; font-variant-numeric: tabular-nums; margin: 1rem; }
+button, input { font: inherit; padding: .6rem; margin: .25rem; }
+button { cursor: pointer; border: 0; border-radius: .5rem; background: #4338ca; color: white; }
+</style>
+  </head>
+  <body>
+  <main>
+  <h1>Study Timer</h1>
+  <p>One focused session at a time.</p>
+  <label for="minutes">Minutes</label>
+  <input id="minutes" type="number" min="1" max="180" value="25">
+  <div id="display" role="timer">25:00</div>
+  <button id="start" type="button">Start</button>
+  <button id="pause" type="button">Pause</button>
+  <button id="reset" type="button">Reset</button>
+  <p id="status" role="status">Ready</p>
+  </main>
+  <script>
+  const input = document.getElementById('minutes');
+const display = document.getElementById('display');
+const statusText = document.getElementById('status');
+let seconds = 1500, deadline = 0, timer = null;
+function show() { display.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'); }
+function reset() { clearInterval(timer); timer = null; seconds = Math.round(Math.max(1, Math.min(180, Number(input.value) || 25))) * 60; input.value = seconds / 60; show(); statusText.textContent = 'Ready'; }
+function tick() { seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); show(); if (seconds === 0) { clearInterval(timer); timer = null; statusText.textContent = 'Done'; } }
+document.getElementById('start').onclick = () => { if (timer || seconds <= 0) return; deadline = Date.now() + seconds * 1000; timer = setInterval(tick, 250); statusText.textContent = 'Running'; };
+document.getElementById('pause').onclick = () => { if (!timer) return; tick(); clearInterval(timer); timer = null; if (seconds > 0) statusText.textContent = 'Paused'; };
+document.getElementById('reset').onclick = reset;
+input.onchange = () => { if (!timer) reset(); };
+</script>
+</body>
+  </html>
