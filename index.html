@@ -1,41 +1,30 @@
 <!doctype html>
-  <html lang="en">
-  <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Study Timer</title>
-<style>
-  body { margin: 0; font-family: system-ui, sans-serif; background: #eef2ff; color: #172554; }
-main { max-width: 28rem; margin: 10vh auto; padding: 2rem; text-align: center; background: white; border-radius: 1rem; box-shadow: 0 1rem 3rem #1e3a8a22; }
-#display { font-size: 4rem; font-variant-numeric: tabular-nums; margin: 1rem; }
-button, input { font: inherit; padding: .6rem; margin: .25rem; }
-button { cursor: pointer; border: 0; border-radius: .5rem; background: #4338ca; color: white; }
-</style>
-  </head>
-  <body>
-  <main>
-  <h1>Study Timer</h1>
-  <p>One focused session at a time.</p>
-  <label for="minutes">Minutes</label>
-  <input id="minutes" type="number" min="1" max="180" value="25">
-  <div id="display" role="timer">25:00</div>
-  <button id="start" type="button">Start</button>
-  <button id="pause" type="button">Pause</button>
-  <button id="reset" type="button">Reset</button>
-  <p id="status" role="status">Ready</p>
-  </main>
+  <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Timer</title>
+  <style>
+  *{box-sizing:border-box}body{margin:0;background:#f1f5fc;color:#17223b;font:16px/1.5 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:2rem 1rem 4rem}h1,h2,p{margin:.3rem 0}h1{font-size:2.6rem}h2{font-size:1.2rem}p{color:#54627a}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.card{background:white;border:1px solid #dce4f1;border-radius:18px;padding:1.4rem;box-shadow:0 12px 35px #233a5b12}.timer{grid-row:span 2;text-align:center}.clock{font-size:clamp(4rem,10vw,7rem);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}.row{display:flex;gap:.6rem;align-items:end;flex-wrap:wrap;margin:.8rem 0}.row>*{flex:1}label{display:block;text-align:left;color:#54627a;font-size:.9rem}input,select,button{font:inherit}input,select{width:100%;padding:.65rem;border:1px solid #b7c4d8;border-radius:9px;background:white;color:#17223b}button{border:0;border-radius:9px;background:#4f46e5;color:white;padding:.65rem 1rem;cursor:pointer}.secondary{background:#e8edfa;color:#303f66}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}ul{padding:0;list-style:none}li{display:flex;align-items:center;gap:.6rem;padding:.55rem 0;border-bottom:1px solid #edf1f7}li span{flex:1;overflow-wrap:anywhere}li input{width:auto}li button{flex:none;padding:.35rem .65rem}.done{text-decoration:line-through;color:#54627a}.stats{display:flex;gap:1rem;margin:.8rem 0}.stats div{flex:1;background:#f3f5fe;padding:.8rem;border-radius:10px}.stats strong{display:block;font-size:1.5rem}.small{font-size:.86rem}@media(max-width:700px){.grid{grid-template-columns:1fr}.timer{grid-row:auto}}
+</style></head><body><main>
+  <header><p class="small">A LOCAL-FIRST STUDY WORKSPACE</p><h1>Study Timer</h1><p>Plan a task, focus, and track completed sessions.</p></header>
+  <div class="grid"><section class="card timer"><h2>Focus timer</h2><div id="clock" class="clock" aria-label="Time remaining">25:00</div><p id="status" role="status">Ready when you are.</p>
+  <div class="row"><label>Mode<select id="mode"><option>Focus</option><option>Short break</option><option>Long break</option></select></label><label>Minutes (1–180)<input id="minutes" type="number" min="1" max="180" value="25"></label></div>
+  <label>Working on<select id="current"><option value="">Unassigned</option></select></label><div class="row"><button id="start">Start</button><button id="reset" class="secondary">Reset</button></div><p class="small">Changing mode or minutes resets the timer. Completed focus sessions are recorded; breaks are not.</p></section>
+  <section class="card"><h2>Tasks</h2><p class="small">Keep your next steps in one place.</p><form id="taskForm" class="row"><label>New task<input id="taskInput" maxlength="120" required placeholder="e.g. Review chapter 3"></label><button type="submit">Add task</button></form><ul id="tasks"></ul></section>
+  <section class="card"><h2>Progress</h2><div class="stats"><div><strong id="today">0</strong><span>sessions today</span></div><div><strong id="total">0</strong><span>focus minutes total</span></div></div><p class="small">Recent completed sessions</p><ul id="history"></ul><button id="export" class="secondary">Export data (JSON)</button><p class="small">Data stays in this browser. Clearing site data removes it; export a backup first.</p></section></div></main>
   <script>
-  const input = document.getElementById('minutes');
-const display = document.getElementById('display');
-const statusText = document.getElementById('status');
-let seconds = 1500, deadline = 0, timer = null;
-function show() { display.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'); }
-function reset() { clearInterval(timer); timer = null; seconds = Math.round(Math.max(1, Math.min(180, Number(input.value) || 25))) * 60; input.value = seconds / 60; show(); statusText.textContent = 'Ready'; }
-function tick() { seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); show(); if (seconds === 0) { clearInterval(timer); timer = null; statusText.textContent = 'Done'; } }
-document.getElementById('start').onclick = () => { if (timer || seconds <= 0) return; deadline = Date.now() + seconds * 1000; timer = setInterval(tick, 250); statusText.textContent = 'Running'; };
-document.getElementById('pause').onclick = () => { if (!timer) return; tick(); clearInterval(timer); timer = null; if (seconds > 0) statusText.textContent = 'Paused'; };
-document.getElementById('reset').onclick = reset;
-input.onchange = () => { if (!timer) reset(); };
-</script>
-</body>
-  </html>
+  'use strict';
+  const $=id=>document.getElementById(id), key='study-timer-v2', presets={'Focus':25,'Short break':5,'Long break':15};
+const defaults=()=>({tasks:[],sessions:[],current:'',timer:{mode:'Focus',minutes:25,left:1500,end:0,task:''}});
+let s; try{s=JSON.parse(localStorage.getItem(key))||defaults(); if(!s.timer||!Array.isArray(s.tasks)||!Array.isArray(s.sessions))s=defaults();}catch(e){s=defaults();}
+function save(){try{localStorage.setItem(key,JSON.stringify(s));}catch(e){$('status').textContent='Storage unavailable: changes may not survive a reload.';}}
+function resetTimer(){const t=s.timer;t.end=0;t.left=t.minutes*60;t.task='';save();tick();}
+function tick(){const t=s.timer;let n=t.end?Math.max(0,Math.ceil((t.end-Date.now())/1000)):Math.max(0,t.left);if(t.end&&n===0){t.end=0;t.left=0;if(t.mode==='Focus')s.sessions.push({at:Date.now(),minutes:t.minutes,task:t.task||'Unassigned'});save();renderSessions();$('status').textContent=t.mode+' complete!';} $('clock').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');$('start').textContent=t.end?'Pause':(n===t.minutes*60||n===0?'Start':'Resume');document.title=$('clock').textContent+' · Study Timer';}
+$('start').onclick=()=>{tick();const t=s.timer;if(t.end){t.left=Math.max(0,Math.ceil((t.end-Date.now())/1000));t.end=0;$('status').textContent='Paused.';}else{if(t.left<=0)t.left=t.minutes*60;t.task=(s.tasks.find(x=>x.id===s.current)||{}).text||'Unassigned';t.end=Date.now()+t.left*1000;$('status').textContent=t.mode+' in progress.';}save();tick();};
+$('reset').onclick=()=>{$('status').textContent='Timer reset.';resetTimer();};
+$('mode').onchange=()=>{s.timer.mode=$('mode').value;s.timer.minutes=presets[s.timer.mode];$('minutes').value=s.timer.minutes;$('status').textContent='Mode changed; timer reset.';resetTimer();};
+$('minutes').onchange=()=>{let n=Math.round(Number($('minutes').value));if(!Number.isFinite(n)||n<1)n=1;n=Math.min(n,180);s.timer.minutes=n;$('minutes').value=n;$('status').textContent='Duration changed; timer reset.';resetTimer();};
+$('current').onchange=()=>{s.current=$('current').value;save();};
+function renderTasks(){const list=$('tasks'),sel=$('current');list.replaceChildren();sel.replaceChildren();const base=document.createElement('option');base.value='';base.textContent='Unassigned';sel.append(base);s.tasks.forEach(x=>{const li=document.createElement('li'),check=document.createElement('input'),name=document.createElement('span'),del=document.createElement('button');check.type='checkbox';check.checked=x.done;check.setAttribute('aria-label','Mark '+x.text+' complete');check.onchange=()=>{x.done=check.checked;if(x.done&&s.current===x.id)s.current='';save();renderTasks();};name.textContent=x.text;if(x.done)name.className='done';del.textContent='Delete';del.className='secondary';del.setAttribute('aria-label','Delete '+x.text);del.onclick=()=>{s.tasks=s.tasks.filter(y=>y.id!==x.id);if(s.current===x.id)s.current='';save();renderTasks();};li.append(check,name,del);list.append(li);if(!x.done){const option=document.createElement('option');option.value=x.id;option.textContent=x.text;sel.append(option);}});if(!s.tasks.some(x=>x.id===s.current&&!x.done))s.current='';sel.value=s.current;}
+$('taskForm').onsubmit=e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2),text,done:false};s.tasks.push(x);if(!s.current)s.current=x.id;$('taskInput').value='';save();renderTasks();};
+function renderSessions(){const today=new Date().toDateString();$('today').textContent=s.sessions.filter(x=>new Date(x.at).toDateString()===today).length;$('total').textContent=s.sessions.reduce((sum,x)=>sum+Number(x.minutes||0),0);const list=$('history');list.replaceChildren();if(!s.sessions.length){const li=document.createElement('li');li.textContent='No completed sessions yet.';list.append(li);return;}s.sessions.slice(-8).reverse().forEach(x=>{const li=document.createElement('li');li.textContent=new Date(x.at).toLocaleString()+' — '+x.minutes+' min — '+x.task;list.append(li);});}
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='study-timer-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('mode').value=s.timer.mode;$('minutes').value=s.timer.minutes;renderTasks();renderSessions();if(s.timer.end)$('status').textContent=s.timer.mode+' in progress.';tick();setInterval(tick,500);
+</script></body></html>
